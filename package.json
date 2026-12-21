@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "npx tsc -p tsconfig.test.json && node --test -r ./tests/register-alias.cjs .tmp-test/tests/*.test.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

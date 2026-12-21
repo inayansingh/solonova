@@ -37,7 +37,7 @@ export async function selectInitialRoleAction(
     return {
       error:
         error.message ||
-        "Could not assign account type. Ensure the Phase 3 SQL migration has been run in Supabase.",
+        "Could not assign account type. Please try again or contact support.",
     };
   }
 

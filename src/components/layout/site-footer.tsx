@@ -75,8 +75,8 @@ export function SiteFooter() {
             &copy; {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>
           <p>
-            Proposed domain: {BRAND.domain} &middot; Built for India, architected
-            for global expansion.
+            {BRAND.domain} &middot; Built for India, architected for global
+            brands and creators.
           </p>
         </div>
       </Container>

@@ -6,6 +6,11 @@ const PROTECTED_PREFIXES = [
   "/onboarding",
   "/business",
   "/creator",
+  "/creators",
+  "/campaigns",
+  "/collaborations",
+  "/intelligence",
+  "/pricing",
   "/admin",
 ];
 

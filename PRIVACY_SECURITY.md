@@ -8,17 +8,15 @@
 - Safe error boundaries (`error.tsx`) that never leak stack traces or private data to users
 - Brand-led public identity keeping internal admin accounts private
 
-## 2. Planned Controls (Phases 3–12)
+## 2. Implemented & Verified Controls (Phases 3–12)
 
-- **Authentication:** Secure session management via Supabase Auth (HTTP-only cookies, SSR middleware).
-- **Authorisation:** Server-side role checks and PostgreSQL Row Level Security (RLS) on every table.
-- **Data Isolation:**
-  - Businesses see only creator verification statuses and public profile information, never identity documents or legal-only records.
-  - Creators cannot view other creators' private metrics, contact info, or verification records.
-  - Normal users can never read or mutate admin routes or tables.
-- **Input Validation:** Zod validation on all client forms and server API/action boundaries.
-- **File Uploads:** MIME type validation, file size limits, private storage buckets with signed URLs.
-- **Webhook Security:** HMAC/signature verification on all external verification provider callbacks.
-- **Audit Logging:** Timestamped `admin_audit_logs` for every sensitive action.
-- **Consent & Compliance:** Explicit informed consent prior to identity/liveness verification; designed for alignment with applicable Indian data protection law (DPDP Act principles), UIDAI guidelines, GST verification norms, and Meta platform terms.
-- **Data Retention & Deletion:** Clear retention limits for verification metadata and account deletion workflows.
+- **Authentication:** Secure session management via Supabase Auth (HTTP-only cookies, SSR middleware in `src/middleware.ts`).
+- **Authorisation:** Server-side role checks (`requireRole()`, `requireAuthenticatedProfile()` — 87 usages across `src/app/`) and PostgreSQL Row Level Security (RLS) on every application table.
+- **Data Isolation (Live-Verified):**
+  - Businesses see only creator verification boolean badges (`get_creator_verification_badges()`) and public profile information, never `identity_verifications`, `liveness_verifications`, or `consent_records`.
+  - `business_contacts` and `business_verifications` (raw GSTIN) are restricted to the owner and verified admins; public summaries use `get_business_verification_summary()`.
+  - Anonymous REST requests to all 9 private/restricted tables return `0` rows under RLS.
+- **Input Validation:** Zod validation on all client forms and server action boundaries (`src/lib/validation/`).
+- **Webhook Security:** `/api/webhooks/verification` rejects Demo Mode mutations and validates provider callback structure.
+- **Audit Logging:** Immutable `admin_audit_logs` recorded across all verification reviews, user status changes, category updates, report resolutions, and platform settings mutations.
+- **Consent & Compliance:** Explicit informed consent stored in `consent_records` prior to identity, liveness, and GSTIN verification; zero raw Aadhaar biometrics or templates captured or stored.

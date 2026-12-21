@@ -63,9 +63,10 @@ export default function PricingIntelligencePage() {
                   title="Explore how scope changes the pricing factors."
                   description="All AI-generated figures inside the application are labelled as indicative estimates, never guaranteed market rates. Creators always control their final bid."
                 />
-                <Alert variant="demo" className="mt-6">
-                  The live rules-based pricing engine with versioned model
-                  records launches in Phase 7.
+                <Alert variant="info" className="mt-6">
+                  Registered businesses and creators can run the live
+                  rules-based pricing engine with versioned model records
+                  inside the SoloNova Pricing Estimator.
                 </Alert>
               </div>
               <div className="lg:col-span-7">

@@ -1,4 +1,4 @@
-import type { VerificationStatus } from "@/types/domain";
+import type { GstinStatus, VerificationStatus } from "@/types/domain";
 
 export interface VerificationSessionRequest {
   userId: string;
@@ -47,6 +47,80 @@ export interface LivenessVerificationProvider {
     body: Record<string, unknown>,
   ): Promise<VerificationCallbackPayload | null>;
 }
+
+export interface GstinVerificationRequest {
+  userId: string;
+  gstin: string;
+  legalBusinessName: string;
+  tradeName?: string;
+}
+
+export interface GstinVerificationResult {
+  providerName: string;
+  isDemo: boolean;
+  providerReferenceId: string;
+  formatValid: boolean;
+  stateCode: string | null;
+  status: GstinStatus;
+  providerLegalName: string | null;
+  providerTradeName: string | null;
+  providerGstStatus: string | null;
+  failureReason: string | null;
+  message: string;
+}
+
+export interface GstinVerificationProvider {
+  readonly name: string;
+  readonly isDemo: boolean;
+  verifyOrInitiate(
+    input: GstinVerificationRequest,
+  ): Promise<GstinVerificationResult>;
+}
+
+export const GSTIN_STATUS_META: Record<
+  GstinStatus,
+  {
+    label: string;
+    variant: "neutral" | "forest" | "warning" | "success" | "error" | "champagne";
+    description: string;
+  }
+> = {
+  not_submitted: {
+    label: "Not Submitted",
+    variant: "neutral",
+    description: "Mandatory GSTIN details have not been submitted yet.",
+  },
+  format_invalid: {
+    label: "Format Invalid",
+    variant: "error",
+    description:
+      "GSTIN syntax or check digit is invalid. Correct the 15-character GSTIN and resubmit.",
+  },
+  pending_verification: {
+    label: "Pending Verification",
+    variant: "warning",
+    description:
+      "GSTIN format passed and is awaiting authorised provider or admin verification.",
+  },
+  verified: {
+    label: "GSTIN Verified",
+    variant: "success",
+    description:
+      "Business GSTIN verification has been confirmed and recorded.",
+  },
+  verification_failed: {
+    label: "Verification Failed",
+    variant: "error",
+    description:
+      "GSTIN could not be verified. Review the reason and submit corrected details.",
+  },
+  manual_review_required: {
+    label: "Manual Review Required",
+    variant: "champagne",
+    description:
+      "Flagged for manual verification by an authorised SoloNova administrator.",
+  },
+};
 
 export interface CreatorVerificationBadgeState {
   identityVerified: boolean;

@@ -7,7 +7,10 @@ export async function GET(request: Request) {
   const next = searchParams.get("next") ?? "/onboarding/role";
 
   // Allow only relative in-app paths to prevent open redirects.
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext =
+    next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
+      ? next
+      : "/";
 
   if (code) {
     const supabase = await createClient();

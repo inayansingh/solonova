@@ -1,5 +1,9 @@
 import { randomUUID } from "crypto";
+import { evaluateGstinFormat } from "@/lib/validation/business";
 import type {
+  GstinVerificationProvider,
+  GstinVerificationRequest,
+  GstinVerificationResult,
   IdentityVerificationProvider,
   LivenessVerificationProvider,
   VerificationCallbackPayload,
@@ -16,8 +20,7 @@ import type {
  *   so authorised admins can test the review workflow safely.
  */
 export class DemoIdentityVerificationProvider
-  implements IdentityVerificationProvider
-{
+  implements IdentityVerificationProvider {
   readonly name = "demo_identity";
   readonly isDemo = true;
 
@@ -61,8 +64,7 @@ export class DemoIdentityVerificationProvider
  * real liveness pass without an authorised provider response.
  */
 export class DemoLivenessVerificationProvider
-  implements LivenessVerificationProvider
-{
+  implements LivenessVerificationProvider {
   readonly name = "demo_liveness";
   readonly isDemo = true;
 
@@ -95,6 +97,63 @@ export class DemoLivenessVerificationProvider
           ? body.event_type
           : "demo_liveness_callback",
       rawPayload: body,
+    };
+  }
+}
+
+/**
+ * Clearly labelled Demo Mode GSTIN verification adapter.
+ *
+ * IMPORTANT:
+ * - Runs real syntax, state code, and base-36 mod-36 check-digit validation.
+ * - Explicitly distinguishes format validation from authoritative GSTN verification.
+ * - Never auto-approves to `verified`; sets valid-format submissions to
+ *   `pending_verification` for admin review until a live GSTIN provider is connected.
+ */
+export class DemoGstinVerificationProvider
+  implements GstinVerificationProvider
+{
+  readonly name = "demo_gstin";
+  readonly isDemo = true;
+
+  async verifyOrInitiate(
+    input: GstinVerificationRequest,
+  ): Promise<GstinVerificationResult> {
+    const evaluation = evaluateGstinFormat(input.gstin);
+    const reference = `DEMO-GSTIN-${input.userId.slice(0, 8)}-${randomUUID().slice(0, 6).toUpperCase()}`;
+
+    if (!evaluation.isValid) {
+      return {
+        providerName: this.name,
+        isDemo: true,
+        providerReferenceId: reference,
+        formatValid: false,
+        stateCode: evaluation.stateCode,
+        status: "format_invalid",
+        providerLegalName: null,
+        providerTradeName: null,
+        providerGstStatus: null,
+        failureReason:
+          evaluation.errorMessage ?? "GSTIN format validation failed.",
+        message:
+          evaluation.errorMessage ??
+          "GSTIN format is invalid. Format validation failed before provider lookup.",
+      };
+    }
+
+    return {
+      providerName: this.name,
+      isDemo: true,
+      providerReferenceId: reference,
+      formatValid: true,
+      stateCode: evaluation.stateCode,
+      status: "pending_verification",
+      providerLegalName: input.legalBusinessName.trim(),
+      providerTradeName: input.tradeName?.trim() || null,
+      providerGstStatus: "Demo Mode — Format Valid (Awaiting Authoritative Check)",
+      failureReason: null,
+      message:
+        "GSTIN format and check digit are valid. Demo Mode is active: no live GSTN API lookup was performed, so status is Pending Verification for admin review.",
     };
   }
 }
