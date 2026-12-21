@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sn-forest: #145c45;
+  --sn-forest-deep: #103f32;
+  --sn-champagne: #c6a15b;
+  --sn-champagne-soft: #f7f2e8;
+  --sn-white: #ffffff;
+  --sn-secondary-bg: #f7f9f8;
+  --sn-sidebar-bg: #f9faf9;
+  --sn-text-primary: #202b27;
+  --sn-text-secondary: #65736d;
+  --sn-text-muted: #89958f;
+  --sn-border: #e5eae7;
+  --sn-hover-bg: #f0f6f3;
+  --sn-success: #23845b;
+  --sn-warning: #d99a32;
+  --sn-error: #c84d4d;
+}
+
+@layer base {
+  html {
+    background-color: var(--sn-white);
+    color: var(--sn-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--sn-white);
+    color: var(--sn-text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sn-forest);
+    outline-offset: 2px;
+  }
+}
