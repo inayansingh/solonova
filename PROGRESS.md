@@ -87,12 +87,38 @@
 
 ---
 
+## Phase 4: Creator Onboarding and Verification
+
+| Stage | Feature Name | Status | Details |
+|---|---|---|---|
+| 4.1 | Creator onboarding wizard | Implemented | Built guided 7-step onboarding wizard at `/creator/onboarding` with progress indicator, per-step persistence, portfolio CRUD, informed consent gates, and final review. |
+| 4.2 | Verification integration architecture | Implemented | Created provider-independent adapters in `src/services/verification/` (`types.ts`, `demo-providers.ts`, `index.ts`) and webhook callback scaffold at `/api/webhooks/verification`. Default `demo` adapters never claim live Aadhaar/biometric verification. |
+| 4.3 | Verification status management | Implemented | Added `20261221000002_phase4_creator_onboarding_and_verification.sql` with `verification_status` enum, `creator_categories`, `creator_profiles`, `creator_social_accounts`, `creator_portfolios`, `consent_records`, private `identity_verifications` and `liveness_verifications` tables, `verification_provider_events`, strict RLS, and `get_creator_verification_badges()` RPC. |
+| 4.4 | Admin verification review | Implemented | Built protected `/admin/verifications` with separate Identity and Face/Liveness queues, status filters, review notes, approve/flag/reject actions (`src/app/actions/admin-verification.ts`), Demo Mode tags, and user notifications. |
+| 4.5 | Creator verification display | Implemented | Created `VerificationBadges` component displaying all 5 separate badges with explanations (clearly stating identity verification does not prove genuine followers/engagement). Updated `/creator` and `/admin` dashboards with live database queries. |
+
+### Database Changes (Phase 4)
+- Added [20261221000002_phase4_creator_onboarding_and_verification.sql](supabase/migrations/20261221000002_phase4_creator_onboarding_and_verification.sql).
+- **Action required:** Run this migration in Supabase Dashboard -> SQL Editor **after** the Phase 3 migration.
+
+### Tests Performed (Phase 4)
+- `npm run typecheck` (`tsc --noEmit`) — Passed with 0 errors
+- `npm run lint` (`next lint`) — Passed with 0 warnings and 0 errors
+- `npm run build` (`next build`) — Compiled cleanly; 27 routes + middleware generated successfully
+
+### External Dependencies / Known Limitations
+- Live Aadhaar/identity and face/liveness providers are not yet selected/configured; both workflows operate in clearly labelled **Demo Mode** (`pending` status, admin-reviewable).
+- External webhook signature verification in `/api/webhooks/verification` is scaffolded and rejects Demo Mode mutations.
+
+### Next Action
+- Proceed to **Phase 5: Business Onboarding and GSTIN Verification**.
+
+---
+
 ## Upcoming Phases
 
 | Phase | Name | Status |
 |---|---|---|
-| Phase 4 | Creator Onboarding and Verification | Not Started |
-| Phase 4 | Creator Onboarding and Verification | Not Started |
 | Phase 5 | Business Onboarding and GSTIN Verification | Not Started |
 | Phase 6 | Creator Profiles and Social Media Intelligence | Not Started |
 | Phase 7 | Creator Pricing Intelligence | Not Started |
