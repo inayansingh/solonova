@@ -11,6 +11,8 @@ import {
 } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/supabase/auth";
+import { getSocialDataProviderStatus } from "@/services/social";
+import { getAiServiceStatus } from "@/services/ai";
 
 export const metadata: Metadata = {
   title: "SoloNova Administration",
@@ -20,11 +22,18 @@ export const metadata: Metadata = {
 export default async function AdminDashboardPage() {
   const profile = await requireRole(["admin"]);
   const supabase = await createClient();
+  const socialStatus = getSocialDataProviderStatus();
+  const aiStatus = getAiServiceStatus();
 
   const [
     { count: pendingIdentityCount },
     { count: pendingLivenessCount },
+    { count: pendingGstinCount },
+    { count: userCount },
     { count: creatorCount },
+    { count: businessCount },
+    { count: campaignCount },
+    { count: openReportCount },
   ] = await Promise.all([
     supabase
       .from("identity_verifications")
@@ -35,8 +44,21 @@ export default async function AdminDashboardPage() {
       .select("id", { count: "exact", head: true })
       .in("status", ["pending", "manual_review_required"]),
     supabase
+      .from("business_verifications")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["pending_verification", "manual_review_required"]),
+    supabase.from("users").select("id", { count: "exact", head: true }),
+    supabase
       .from("creator_profiles")
       .select("id", { count: "exact", head: true }),
+    supabase
+      .from("business_profiles")
+      .select("id", { count: "exact", head: true }),
+    supabase.from("campaigns").select("id", { count: "exact", head: true }),
+    supabase
+      .from("reported_profiles")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["open", "under_review"]),
   ]);
 
   return (
@@ -48,17 +70,21 @@ export default async function AdminDashboardPage() {
       navItems={[
         { label: "Overview", href: "/admin" },
         { label: "Verification Queues", href: "/admin/verifications" },
-        { label: "Account Settings", href: "/account" },
+        { label: "Users", href: "/admin/users" },
+        { label: "Campaigns", href: "/admin/campaigns" },
+        { label: "Settings & Audit", href: "/admin/settings" },
+        { label: "SoloNova Intelligence", href: "/intelligence" },
       ]}
     >
       <div className="max-w-5xl space-y-6">
         <Alert variant="success" title="Server-Side Admin Access Verified">
           Only accounts assigned the <code>admin</code> role in{" "}
-          <code>public.user_roles</code> can access this route. Creator identity
-          and face/liveness review queues are active below.
+          <code>public.user_roles</code> can access <code>/admin</code> routes.
+          All administrative actions are recorded in{" "}
+          <code>admin_audit_logs</code>.
         </Alert>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Card>
             <CardHeader>
               <Badge variant="warning" className="w-fit">
@@ -99,17 +125,122 @@ export default async function AdminDashboardPage() {
 
           <Card>
             <CardHeader>
-              <Badge variant="forest" className="w-fit">
-                {creatorCount ?? 0} Profiles
+              <Badge variant="warning" className="w-fit">
+                {pendingGstinCount ?? 0} Pending
               </Badge>
-              <CardTitle className="mt-3 text-base">Creator Profiles</CardTitle>
+              <CardTitle className="mt-3 text-base">
+                Business GSTIN Queue
+              </CardTitle>
             </CardHeader>
-            <CardContent className="pt-0 text-sm text-ink-secondary">
-              Active creator profiles saved in PostgreSQL. GSTIN queue launches
-              in Phase 5.
+            <CardContent className="space-y-3 pt-0 text-sm text-ink-secondary">
+              <p>Review mandatory business GSTIN verification submissions.</p>
+              <LinkButton
+                href="/admin/verifications"
+                variant="outline"
+                size="sm"
+              >
+                Review GSTINs
+              </LinkButton>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <Badge variant="forest" className="w-fit">
+                {userCount ?? 0} Users
+              </Badge>
+              <CardTitle className="mt-3 text-base">User Management</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-0 text-sm text-ink-secondary">
+              <p>
+                {creatorCount ?? 0} creator profiles · {businessCount ?? 0}{" "}
+                business profiles.
+              </p>
+              <LinkButton href="/admin/users" variant="outline" size="sm">
+                Manage Users
+              </LinkButton>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <Badge variant="forest" className="w-fit">
+                {campaignCount ?? 0} Campaigns
+              </Badge>
+              <CardTitle className="mt-3 text-base">
+                Campaign Monitoring
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-0 text-sm text-ink-secondary">
+              <p>Inspect briefs, proposals, and active collaborations.</p>
+              <LinkButton href="/admin/campaigns" variant="outline" size="sm">
+                Monitor Campaigns
+              </LinkButton>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <Badge
+                variant={(openReportCount ?? 0) > 0 ? "error" : "success"}
+                className="w-fit"
+              >
+                {openReportCount ?? 0} Open Reports
+              </Badge>
+              <CardTitle className="mt-3 text-base">
+                Settings, Reports &amp; Audit
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-0 text-sm text-ink-secondary">
+              <p>Categories, platform settings, reports, and audit logs.</p>
+              <LinkButton href="/admin/settings" variant="outline" size="sm">
+                Open Settings &amp; Audit
+              </LinkButton>
             </CardContent>
           </Card>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              External Integrations &amp; System Health
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 text-xs sm:grid-cols-2">
+            <div className="rounded-lg border border-border p-3">
+              <div className="font-semibold text-ink-primary">
+                Supabase PostgreSQL &amp; Auth
+              </div>
+              <div className="mt-1 text-status-success">Connected</div>
+            </div>
+            <div className="rounded-lg border border-border p-3">
+              <div className="font-semibold text-ink-primary">
+                Identity, Liveness &amp; GSTIN Providers
+              </div>
+              <div className="mt-1 text-status-warning">
+                Demo Mode (No live provider keys configured)
+              </div>
+            </div>
+            <div className="rounded-lg border border-border p-3">
+              <div className="font-semibold text-ink-primary">
+                Social Data Sync
+              </div>
+              <div className="mt-1 text-ink-secondary">
+                {socialStatus.providerName} (
+                {socialStatus.isConfigured ? "Configured" : "Manual / Media Kit"}
+                )
+              </div>
+            </div>
+            <div className="rounded-lg border border-border p-3">
+              <div className="font-semibold text-ink-primary">
+                AI Service Layer
+              </div>
+              <div className="mt-1 text-ink-secondary">
+                {aiStatus.provider} ({aiStatus.model})
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </AppShell>
   );

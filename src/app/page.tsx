@@ -426,7 +426,7 @@ export default function HomePage() {
                     <Alert variant="demo">
                       Illustrative schema preview only. Live metrics connect via
                       official Meta APIs, authorised providers or creator-submitted
-                      reports in Phase 6.
+                      reports.
                     </Alert>
                   </CardContent>
                 </Card>
