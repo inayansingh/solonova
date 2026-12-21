@@ -8,7 +8,7 @@
 | Phase | Name | Primary Objective | Status |
 |---|---|---|---|
 | Phase 1 | Environment Inspection & Project Foundation | Inspect machine, finalise stack, scaffold app, init Git, write docs | Completed |
-| Phase 2 | Brand Design System & Corporate Website | Reusable UI library, navigation, homepage, and all public pages | Not Started |
+| Phase 2 | Brand Design System & Corporate Website | Reusable UI library, navigation, homepage, and all public pages | Completed |
 | Phase 3 | Authentication & User Account Management | Auth flows, role selection, protected routes, profile settings | Not Started |
 | Phase 4 | Creator Onboarding & Verification | Multi-step wizard, provider-independent identity/liveness layer, admin review | Not Started |
 | Phase 5 | Business Onboarding & GSTIN Verification | Mandatory GSTIN onboarding, format validation, provider integration layer | Not Started |
