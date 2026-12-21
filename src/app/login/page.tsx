@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SiteFooter, SiteHeader, SoloNovaLogo } from "@/components/layout";
+import { LoginForm } from "@/components/auth/login-form";
+import { Alert, Card, CardContent, Container } from "@/components/ui";
 import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  Container,
-  Field,
-  Input,
-} from "@/components/ui";
+  getCurrentSessionProfile,
+  getHomePathForRole,
+} from "@/lib/supabase/auth";
 import { BRAND } from "@/config/brand";
 
 export const metadata: Metadata = {
@@ -17,7 +15,18 @@ export const metadata: Metadata = {
   description: `Sign in to your ${BRAND.name} account.`,
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
+  const profile = await getCurrentSessionProfile();
+  if (profile) {
+    redirect(getHomePathForRole(profile.role));
+  }
+
+  const params = await searchParams;
+
   return (
     <div className="flex min-h-screen flex-col bg-surface-secondary">
       <SiteHeader />
@@ -34,33 +43,14 @@ export default function LoginPage() {
                 workspace.
               </p>
 
-              <Alert variant="demo" title="Authentication connects in Phase 3" className="mt-5">
-                This is the corporate website entry screen for Phase 2. Secure
-                Supabase authentication, session persistence and protected role
-                routes will be enabled in Phase 3.
-              </Alert>
+              {params.error === "auth_callback_failed" ? (
+                <Alert variant="error" className="mt-5">
+                  The verification or reset link could not be validated. Please
+                  try signing in or request a new link.
+                </Alert>
+              ) : null}
 
-              <form className="mt-6 space-y-4">
-                <Field label="Email Address" htmlFor="login-email">
-                  <Input
-                    id="login-email"
-                    type="email"
-                    placeholder="you@domain.com"
-                    disabled
-                  />
-                </Field>
-                <Field label="Password" htmlFor="login-password">
-                  <Input
-                    id="login-password"
-                    type="password"
-                    placeholder="••••••••"
-                    disabled
-                  />
-                </Field>
-                <Button type="button" className="w-full" disabled>
-                  Sign In (Available in Phase 3)
-                </Button>
-              </form>
+              <LoginForm nextPath={params.next} />
 
               <p className="mt-6 text-center text-sm text-ink-secondary">
                 New to {BRAND.name}?{" "}
