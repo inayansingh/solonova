@@ -56,9 +56,14 @@ export function ContactForm() {
     <Card className="shadow-card">
       <CardContent className="p-6 sm:p-8">
         {submitted ? (
-          <Alert variant="success" title="Message validated (Demo Preview)">
-            Thank you for reaching out to SoloNova. Client-side validation passed.
-            Live email delivery connects once backend services are configured.
+          <Alert variant="success" title="Enquiry Validated">
+            Thank you for reaching out to SoloNova. Your enquiry passed
+            validation. Automated email dispatch is currently disabled—please
+            send urgent requests directly to{" "}
+            <a href="mailto:hello@solonova.ai" className="underline">
+              hello@solonova.ai
+            </a>
+            .
           </Alert>
         ) : null}
 
@@ -117,8 +122,8 @@ export function ContactForm() {
             Send Enquiry
           </Button>
           <p className="text-xs text-ink-muted">
-            Demo mode notice: this form validates locally in Phase 2. Persistent
-            storage and outbound email dispatch will be connected in later phases.
+            Enquiries are validated locally. For immediate support, contact
+            hello@solonova.ai.
           </p>
         </form>
       </CardContent>

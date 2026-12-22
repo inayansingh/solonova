@@ -709,7 +709,7 @@ export function CreatorOnboardingWizard({
             <CardTitle>3. Instagram &amp; Social Media Details</CardTitle>
             <p className="text-sm text-ink-secondary">
               Submitted profiles are clearly labelled as creator-submitted until
-              official API metrics are connected in Phase 6.
+              official API metrics are connected.
             </p>
           </CardHeader>
           <CardContent>

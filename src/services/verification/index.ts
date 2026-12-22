@@ -1,8 +1,10 @@
 import {
+  DemoGstinVerificationProvider,
   DemoIdentityVerificationProvider,
   DemoLivenessVerificationProvider,
 } from "./demo-providers";
 import type {
+  GstinVerificationProvider,
   IdentityVerificationProvider,
   LivenessVerificationProvider,
 } from "./types";
@@ -30,6 +32,18 @@ export function getLivenessVerificationProvider(): LivenessVerificationProvider 
   }
 
   return new DemoLivenessVerificationProvider();
+}
+
+export function getGstinVerificationProvider(): GstinVerificationProvider {
+  const configured = process.env.GSTIN_PROVIDER?.toLowerCase();
+
+  if (configured && configured !== "demo") {
+    console.warn(
+      `[SoloNova Verification] GSTIN provider "${configured}" is not yet configured; falling back to DemoGstinVerificationProvider.`,
+    );
+  }
+
+  return new DemoGstinVerificationProvider();
 }
 
 export * from "./types";

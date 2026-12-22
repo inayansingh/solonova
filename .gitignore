@@ -1,4 +1,5 @@
 .next
+.tmp-test
 node_modules
 out
 build

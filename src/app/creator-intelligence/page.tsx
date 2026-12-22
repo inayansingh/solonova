@@ -98,9 +98,9 @@ export default function CreatorIntelligencePage() {
                 ))}
               </ul>
               <Alert variant="info" className="mt-6">
-                Creator intelligence modules connect to live platform data in
-                Phase 6 and unify into the SoloNova Intelligence dashboard in
-                Phase 10.
+                Source-attributed creator metrics, authenticity risk indicators,
+                and campaign planning tools are unified inside the SoloNova
+                Intelligence workspace for registered accounts.
               </Alert>
             </div>
           </Container>

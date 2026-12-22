@@ -166,8 +166,8 @@ export function PricingPreviewCard() {
 
         <Alert variant="demo" className="mt-4">
           No synthetic INR figures are shown here. Live range calculations run
-          in Phase 7 using creator metrics, campaign requirements and documented
-          pricing rules.
+          inside the SoloNova Pricing Estimator using creator metrics, campaign
+          requirements and documented pricing rules.
         </Alert>
       </CardContent>
     </Card>

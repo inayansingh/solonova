@@ -89,7 +89,13 @@ export default async function CreatorDashboardPage() {
       subtitle="SoloNova Creator Workspace"
       navItems={[
         { label: "Dashboard", href: "/creator" },
+        { label: "SoloNova Intelligence", href: "/intelligence" },
+        { label: "Campaigns", href: "/campaigns" },
+        { label: "Collaborations", href: "/collaborations" },
         { label: "Onboarding & Verification", href: "/creator/onboarding" },
+        { label: "Social & Intelligence", href: "/creator/intelligence" },
+        { label: "Pricing Estimator", href: "/pricing" },
+        { label: "Public Profile", href: `/creators/${profile.id}` },
         { label: "Account Settings", href: "/account" },
       ]}
     >
