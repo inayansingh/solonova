@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/supabase/auth";
 import { getSocialDataProviderStatus } from "@/services/social";
 import { getAiServiceStatus } from "@/services/ai";
+import { getPaymentGatewayStatus } from "@/services/payments/razorpay";
 
 export const metadata: Metadata = {
   title: "SoloNova Administration",
@@ -24,6 +25,7 @@ export default async function AdminDashboardPage() {
   const supabase = await createClient();
   const socialStatus = getSocialDataProviderStatus();
   const aiStatus = getAiServiceStatus();
+  const paymentStatus = getPaymentGatewayStatus();
 
   const [
     { count: pendingIdentityCount },
@@ -34,6 +36,12 @@ export default async function AdminDashboardPage() {
     { count: businessCount },
     { count: campaignCount },
     { count: openReportCount },
+    { count: approvedCreatorCount },
+    { count: approvedBusinessCount },
+    { count: activeCampaignCount },
+    { count: pendingApplicationCount },
+    { count: paidOrderCount },
+    { count: pendingPayoutCount },
   ] = await Promise.all([
     supabase
       .from("identity_verifications")
@@ -59,6 +67,30 @@ export default async function AdminDashboardPage() {
       .from("reported_profiles")
       .select("id", { count: "exact", head: true })
       .in("status", ["open", "under_review"]),
+    supabase
+      .from("identity_verifications")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "verified"),
+    supabase
+      .from("business_verifications")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "verified"),
+    supabase
+      .from("campaigns")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "published"),
+    supabase
+      .from("campaign_applications")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "submitted"),
+    supabase
+      .from("payment_orders")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "paid"),
+    supabase
+      .from("payout_requests")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["requested", "processing"]),
   ]);
 
   return (
@@ -72,7 +104,9 @@ export default async function AdminDashboardPage() {
         { label: "Verification Queues", href: "/admin/verifications" },
         { label: "Users", href: "/admin/users" },
         { label: "Campaigns", href: "/admin/campaigns" },
+        { label: "Payments", href: "/admin/payments" },
         { label: "Settings & Audit", href: "/admin/settings" },
+        { label: "Notifications", href: "/notifications" },
         { label: "SoloNova Intelligence", href: "/intelligence" },
       ]}
     >
@@ -165,16 +199,40 @@ export default async function AdminDashboardPage() {
           <Card>
             <CardHeader>
               <Badge variant="forest" className="w-fit">
-                {campaignCount ?? 0} Campaigns
+                {campaignCount ?? 0} Campaigns ({activeCampaignCount ?? 0} Live)
               </Badge>
               <CardTitle className="mt-3 text-base">
                 Campaign Monitoring
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 pt-0 text-sm text-ink-secondary">
-              <p>Inspect briefs, proposals, and active collaborations.</p>
+              <p>
+                {pendingApplicationCount ?? 0} pending applications ·{" "}
+                {approvedCreatorCount ?? 0} verified creators ·{" "}
+                {approvedBusinessCount ?? 0} verified businesses.
+              </p>
               <LinkButton href="/admin/campaigns" variant="outline" size="sm">
                 Monitor Campaigns
+              </LinkButton>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <Badge
+                variant={(pendingPayoutCount ?? 0) > 0 ? "warning" : "forest"}
+                className="w-fit"
+              >
+                {paidOrderCount ?? 0} Paid · {pendingPayoutCount ?? 0} Payouts
+              </Badge>
+              <CardTitle className="mt-3 text-base">
+                Payments &amp; Commissions
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 pt-0 text-sm text-ink-secondary">
+              <p>Configure commission rates, verify orders, and settle creator payouts.</p>
+              <LinkButton href="/admin/payments" size="sm">
+                Open Payments
               </LinkButton>
             </CardContent>
           </Card>
@@ -237,6 +295,20 @@ export default async function AdminDashboardPage() {
               </div>
               <div className="mt-1 text-ink-secondary">
                 {aiStatus.provider} ({aiStatus.model})
+              </div>
+            </div>
+            <div className="rounded-lg border border-border p-3">
+              <div className="font-semibold text-ink-primary">
+                Payment Gateway (Razorpay)
+              </div>
+              <div className="mt-1 text-ink-secondary">
+                {paymentStatus.provider} (
+                {paymentStatus.isConfigured
+                  ? paymentStatus.isTestMode
+                    ? "Test Mode"
+                    : "Live Mode"
+                  : "Credentials Missing"}
+                )
               </div>
             </div>
           </CardContent>

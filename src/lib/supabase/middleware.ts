@@ -11,6 +11,7 @@ const PROTECTED_PREFIXES = [
   "/collaborations",
   "/intelligence",
   "/pricing",
+  "/notifications",
   "/admin",
 ];
 

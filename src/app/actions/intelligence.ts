@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireAuthenticatedProfile } from "@/lib/supabase/auth";
+import { generateGeminiJson, getAiServiceStatus } from "@/services/ai";
 import {
   generateCampaignStrategy,
   generateContentStrategy,
@@ -149,6 +150,47 @@ export async function runCampaignStrategistAction(
     return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   }
 
+  const aiStatus = getAiServiceStatus();
+  if (aiStatus.isLiveProviderConfigured && aiStatus.provider === "gemini") {
+    const geminiSchema = z.object({
+      recommendedCategories: z.array(z.string()).min(1).max(6),
+      recommendedFormats: z.array(z.string()).min(1).max(6),
+      suggestedDeliverables: z.string().min(5),
+      campaignStructure: z.array(z.string()).min(1).max(6),
+      budgetAllocation: z
+        .array(
+          z.object({
+            item: z.string(),
+            sharePct: z.number().min(0).max(100),
+            amountInr: z.number().min(0),
+          }),
+        )
+        .min(1),
+      considerations: z.array(z.string()).min(1).max(6),
+    });
+
+    const geminiResult = await generateGeminiJson({
+      systemPrompt:
+        "You are SoloNova Campaign Strategist for Indian influencer marketing. Return ONLY valid JSON matching the schema. Do not invent fake benchmarks or metrics.",
+      userPrompt: `Objective: ${parsed.data.objective}\nBudget (INR): ${parsed.data.budgetInr}\nPlatform: ${parsed.data.platform}\nTarget Audience: ${parsed.data.targetAudience || "General Indian audience"}`,
+      schema: geminiSchema,
+    });
+
+    if (geminiResult.ok) {
+      return {
+        plan: {
+          promptVersion: "gemini-campaign-strategist-v1",
+          provider: `gemini · ${geminiResult.model}`,
+          isLiveAi: true,
+          confidence: "high" as const,
+          limitations:
+            "AI-generated strategic recommendation. Validate creator availability and pricing inside SoloNova Marketplace.",
+          data: geminiResult.data,
+        },
+      };
+    }
+  }
+
   const plan = generateCampaignStrategy({
     objective: parsed.data.objective,
     budgetInr: parsed.data.budgetInr,
@@ -166,6 +208,39 @@ export async function runContentStrategistAction(
   const parsed = contentStrategySchema.safeParse(rawInput);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  const aiStatus = getAiServiceStatus();
+  if (aiStatus.isLiveProviderConfigured && aiStatus.provider === "gemini") {
+    const geminiSchema = z.object({
+      campaignConcepts: z.array(z.string()).min(1).max(5),
+      reelIdeas: z.array(z.string()).min(1).max(5),
+      storySequence: z.array(z.string()).min(1).max(5),
+      hooks: z.array(z.string()).min(1).max(5),
+      captions: z.array(z.string()).min(1).max(5),
+      editableBrief: z.string().min(10),
+    });
+
+    const geminiResult = await generateGeminiJson({
+      systemPrompt:
+        "You are SoloNova Content Strategist for Indian creator campaigns. Return ONLY valid JSON matching the schema, including ASCI paid partnership disclosure guidance.",
+      userPrompt: `Brand: ${parsed.data.brandName}\nProduct/Topic: ${parsed.data.productOrTopic}\nObjective: ${parsed.data.objective}\nTone: ${parsed.data.tone || "authentic & informative"}`,
+      schema: geminiSchema,
+    });
+
+    if (geminiResult.ok) {
+      return {
+        draft: {
+          promptVersion: "gemini-content-strategist-v1",
+          provider: `gemini · ${geminiResult.model}`,
+          isLiveAi: true,
+          confidence: "high" as const,
+          limitations:
+            "AI-generated creative brief draft. Adapt to brand guidelines before publishing.",
+          data: geminiResult.data,
+        },
+      };
+    }
   }
 
   const draft = generateContentStrategy({

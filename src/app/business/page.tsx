@@ -56,6 +56,8 @@ export default async function BusinessDashboardPage() {
         { label: "SoloNova Intelligence", href: "/intelligence" },
         { label: "Campaigns", href: "/campaigns" },
         { label: "Collaborations", href: "/collaborations" },
+        { label: "Payments & Invoices", href: "/business/payments" },
+        { label: "Notifications", href: "/notifications" },
         { label: "Discover Creators", href: "/creators" },
         { label: "Pricing Estimator", href: "/pricing" },
         { label: "Onboarding & GSTIN", href: "/business/onboarding" },

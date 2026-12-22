@@ -10,7 +10,10 @@ import type {
 } from "./types";
 
 export function getIdentityVerificationProvider(): IdentityVerificationProvider {
-  const configured = process.env.IDENTITY_VERIFICATION_PROVIDER?.toLowerCase();
+  const configured = (
+    process.env.IDENTITY_VERIFICATION_PROVIDER ??
+    process.env.VERIFICATION_PROVIDER
+  )?.toLowerCase();
 
   // Authorised live provider adapters will plug in here once credentials are configured.
   if (configured && configured !== "demo") {
@@ -23,7 +26,10 @@ export function getIdentityVerificationProvider(): IdentityVerificationProvider 
 }
 
 export function getLivenessVerificationProvider(): LivenessVerificationProvider {
-  const configured = process.env.LIVENESS_VERIFICATION_PROVIDER?.toLowerCase();
+  const configured = (
+    process.env.LIVENESS_VERIFICATION_PROVIDER ??
+    process.env.VERIFICATION_PROVIDER
+  )?.toLowerCase();
 
   if (configured && configured !== "demo") {
     console.warn(

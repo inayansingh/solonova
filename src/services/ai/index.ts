@@ -1,15 +1,23 @@
+import { resolveGeminiApiKey, resolveGeminiModel } from "./gemini";
 import type { AiProviderName, AiServiceStatus } from "./types";
 
 export function getAiServiceStatus(): AiServiceStatus {
-  const rawProvider = (process.env.AI_PROVIDER || "none").toLowerCase();
-  const hasKey = Boolean(process.env.AI_API_KEY?.trim());
-  const model = process.env.AI_MODEL?.trim() || "rules-engine-fallback";
+  const rawProvider = (process.env.AI_PROVIDER || "").toLowerCase();
+  const geminiKey = resolveGeminiApiKey();
+  const model = resolveGeminiModel();
+
+  if (geminiKey && (rawProvider === "gemini" || rawProvider === "")) {
+    return {
+      provider: "gemini",
+      model,
+      isLiveProviderConfigured: true,
+      modeLabel: `Connected (gemini · ${model})`,
+    };
+  }
 
   if (
-    hasKey &&
-    (rawProvider === "gemini" ||
-      rawProvider === "openai" ||
-      rawProvider === "anthropic")
+    geminiKey &&
+    (rawProvider === "openai" || rawProvider === "anthropic")
   ) {
     return {
       provider: rawProvider as AiProviderName,
@@ -24,8 +32,9 @@ export function getAiServiceStatus(): AiServiceStatus {
     model: "solonova-structured-v1",
     isLiveProviderConfigured: false,
     modeLabel:
-      "Structured Intelligence Mode (AI_PROVIDER=none — deterministic rules & platform data, no external LLM key required)",
+      "Structured Intelligence Mode (GEMINI_API_KEY not configured — deterministic rules & platform data)",
   };
 }
 
 export * from "./types";
+export * from "./gemini";

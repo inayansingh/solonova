@@ -92,6 +92,8 @@ export default async function CreatorDashboardPage() {
         { label: "SoloNova Intelligence", href: "/intelligence" },
         { label: "Campaigns", href: "/campaigns" },
         { label: "Collaborations", href: "/collaborations" },
+        { label: "Earnings & Payouts", href: "/creator/earnings" },
+        { label: "Notifications", href: "/notifications" },
         { label: "Onboarding & Verification", href: "/creator/onboarding" },
         { label: "Social & Intelligence", href: "/creator/intelligence" },
         { label: "Pricing Estimator", href: "/pricing" },

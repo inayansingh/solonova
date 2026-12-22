@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { z } from "zod";
+import { submitContactInquiryAction } from "@/app/actions/contact";
 import {
   Alert,
   Button,
@@ -32,9 +33,12 @@ export function ContactForm() {
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<ContactErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setServerError(null);
     const result = contactSchema.safeParse({ name, email, role, message });
 
     if (!result.success) {
@@ -49,21 +53,36 @@ export function ContactForm() {
     }
 
     setErrors({});
-    setSubmitted(true);
+    startTransition(async () => {
+      const res = await submitContactInquiryAction(result.data);
+      if (!res.ok) {
+        setSubmitted(false);
+        setServerError(res.error ?? "Unable to submit enquiry.");
+        return;
+      }
+      setSubmitted(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    });
   }
 
   return (
     <Card className="shadow-card">
       <CardContent className="p-6 sm:p-8">
         {submitted ? (
-          <Alert variant="success" title="Enquiry Validated">
-            Thank you for reaching out to SoloNova. Your enquiry passed
-            validation. Automated email dispatch is currently disabled—please
-            send urgent requests directly to{" "}
+          <Alert variant="success" title="Enquiry Received">
+            Thank you for reaching out to SoloNova. Your enquiry has been saved
+            for our team. For urgent requests, you can also email{" "}
             <a href="mailto:hello@solonova.ai" className="underline">
               hello@solonova.ai
             </a>
             .
+          </Alert>
+        ) : null}
+        {serverError ? (
+          <Alert variant="error" title="Could Not Submit Enquiry">
+            {serverError}
           </Alert>
         ) : null}
 
@@ -118,12 +137,17 @@ export function ContactForm() {
             />
           </Field>
 
-          <Button type="submit" size="lg" className="w-full sm:w-auto">
-            Send Enquiry
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isPending}
+            className="w-full sm:w-auto"
+          >
+            {isPending ? "Sending..." : "Send Enquiry"}
           </Button>
           <p className="text-xs text-ink-muted">
-            Enquiries are validated locally. For immediate support, contact
-            hello@solonova.ai.
+            Enquiries are saved securely in our system. For immediate support,
+            contact hello@solonova.ai.
           </p>
         </form>
       </CardContent>
